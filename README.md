@@ -1,6 +1,6 @@
 # SigmaOS-bluetooth-manager
 
-Bluetooth manager for SigmaOS inspired by Linux Mint
+Bluetooth manager for SigmaOS SigmaOS-native component
 
 - **Category:** Drivers & Hardware
 - **Engine:** bluetooth_manager

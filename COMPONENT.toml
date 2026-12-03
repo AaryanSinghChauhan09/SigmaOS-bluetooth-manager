@@ -3,7 +3,7 @@ name = "SigmaOS-bluetooth-manager"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Bluetooth manager for SigmaOS inspired by Linux Mint"
+description = "Bluetooth manager for SigmaOS SigmaOS-native component"
 upstream = []
 
 [contract]
