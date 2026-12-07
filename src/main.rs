@@ -1,20 +1,23 @@
-//! SigmaOS-bluetooth-manager — CLI over the persistent manager store.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl.
 //!
-//! Commands:
-//!   manager add <id> <name> [kind] [detail]
-//!   manager list
-//!   event add <id> <subject> [detail] [timestamp]
-//!   event list
-//!   stats
-//!
-//! Store location: `--store PATH`, `$SIGMAOS_BLUETOOTH_MANAGER_STORE`, else
-//! `$XDG_STATE_HOME/sigmaos/bluetooth-manager.db`.
+//! usage: sigmaos-bluetooth-manager <command>
+//!   show                          controller state
+//!   power <on|off>
+//!   discoverable <on|off>
+//!   pairable <on|off>
+//!   connectable <on|off>
+//!   discoverable-timeout <secs>
+//!   scan <seconds>                discovery scan
+//!   devices [paired|connected|all]
+//!   info <address>
+//!   pair <address>
+//!   remove <address>
 
-use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
-use sigmaos_bluetooth_manager::{Event, Manager, MintBluetoothManager};
+use sigmaos_bluetooth_manager::BluetoothManager;
 
 fn fail(msg: impl std::fmt::Display) -> ExitCode {
     eprintln!("sigmaos-bluetooth-manager: {msg}");
@@ -23,53 +26,27 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
 
 fn usage() -> ! {
     eprintln!(
-        "usage: sigmaos-bluetooth-manager [--store PATH] <command>\n\
+        "usage: sigmaos-bluetooth-manager <command>\n\
          \n\
          commands:\n\
-         \x20 manager add <id> <name> [kind] [detail]\n\
-         \x20 manager list\n\
-         \x20 event add <id> <subject> [detail] [timestamp]\n\
-         \x20 event list\n\
-         \x20 stats"
+         \x20 show\n\
+         \x20 power|discoverable|pairable|connectable <on|off>\n\
+         \x20 discoverable-timeout <secs>\n\
+         \x20 scan <seconds>\n\
+         \x20 devices [paired|connected|all]\n\
+         \x20 info <address>\n\
+         \x20 pair <address>\n\
+         \x20 remove <address>"
     );
     std::process::exit(2);
 }
 
-fn store_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
-    let mut path = std::env::var("SIGMAOS_BLUETOOTH_MANAGER_STORE")
-        .map(PathBuf::from)
-        .ok()
-        .or_else(|| {
-            std::env::var("XDG_STATE_HOME")
-                .ok()
-                .map(|d| PathBuf::from(d).join("sigmaos/bluetooth-manager.db"))
-        })
-        .or_else(|| {
-            std::env::var("HOME")
-                .ok()
-                .map(|h| PathBuf::from(h).join(".local/state/sigmaos/bluetooth-manager.db"))
-        })
-        .unwrap_or_else(|| PathBuf::from("bluetooth-manager.db"));
-    let mut rest = Vec::new();
-    let mut it = args.iter();
-    while let Some(a) = it.next() {
-        if a == "--store" {
-            match it.next() {
-                Some(p) => path = PathBuf::from(p),
-                None => return Err(fail("--store requires a path")),
-            }
-        } else {
-            rest.push(a.clone());
-        }
+fn bool_arg(v: Option<&String>) -> Option<bool> {
+    match v.map(String::as_str) {
+        Some("on") | Some("1") | Some("yes") => Some(true),
+        Some("off") | Some("0") | Some("no") => Some(false),
+        _ => None,
     }
-    Ok((path, rest))
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn main() -> ExitCode {
@@ -77,88 +54,104 @@ fn main() -> ExitCode {
     if args.iter().any(|a| a == "--help" || a == "-h") {
         usage();
     }
-    let (path, rest) = match store_path(&args) {
-        Ok(v) => v,
-        Err(code) => return code,
+    let mgr = BluetoothManager::new();
+    let Some(cmd) = args.first().map(String::as_str) else {
+        usage()
     };
-    let mut store = match MintBluetoothManager::load_from(&path) {
-        Ok(s) => s,
-        Err(e) => return fail(format!("cannot load {}: {e}", path.display())),
-    };
-    let (cmd, rest) = match rest.split_first() {
-        Some((c, sub)) => (c.as_str(), sub),
-        None => usage(),
-    };
+    let rest = &args[1..];
 
-    let mut dirty = false;
     match cmd {
-        "manager" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, name) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(n)) => (i.clone(), n.clone()),
-                    _ => usage(),
-                };
-                let kind = rest.get(3).cloned().unwrap_or_else(|| "default".into());
-                let detail = rest.get(4).cloned().unwrap_or_default();
-                match store.add_manager(Manager {
-                    id,
-                    name,
-                    kind,
-                    detail,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
+        "show" => match mgr.show() {
+            Ok(st) => {
+                println!("Address: {}", st.address.unwrap_or_default());
+                println!("Alias: {}", st.alias.unwrap_or_default());
+                println!("Powered: {}", st.powered);
+                println!("Discoverable: {}", st.discoverable);
+                println!("Pairable: {}", st.pairable);
+                println!("Connectable: {}", st.connectable);
+                if let Some(t) = st.discoverable_timeout_secs {
+                    println!("DiscoverableTimeout: {t}");
                 }
+                ExitCode::SUCCESS
             }
-            Some("list") => {
-                for it in store.managers() {
-                    println!("{}\t{}\t{}\t{}", it.id, it.name, it.kind, it.detail);
-                }
-            }
-            _ => usage(),
+            Err(e) => fail(e),
         },
-        "event" => match rest.first().map(String::as_str) {
-            Some("add") => {
-                let (id, subject) = match (rest.get(1), rest.get(2)) {
-                    (Some(i), Some(s)) => (i.clone(), s.clone()),
-                    _ => usage(),
-                };
-                let detail = rest.get(3).cloned().unwrap_or_default();
-                let timestamp = match rest.get(4) {
-                    Some(t) => match t.parse::<u64>() {
-                        Ok(v) => v,
-                        Err(_) => return fail(format!("invalid timestamp: {t}")),
-                    },
-                    None => now(),
-                };
-                match store.add_event(Event {
-                    id,
-                    subject,
-                    detail,
-                    timestamp,
-                }) {
-                    Ok(()) => dirty = true,
-                    Err(e) => return fail(e),
-                }
+        "power" | "discoverable" | "pairable" | "connectable" => {
+            let Some(on) = bool_arg(rest.first()) else {
+                usage()
+            };
+            let res = match cmd {
+                "power" => mgr.power(on),
+                "discoverable" => mgr.discoverable(on),
+                "pairable" => mgr.pairable(on),
+                _ => mgr.connectable(on),
+            };
+            match res {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => fail(e),
             }
-            Some("list") => {
-                for e in store.events() {
-                    println!("{}\t{}\t{}\t{}", e.id, e.subject, e.timestamp, e.detail);
-                }
-            }
-            _ => usage(),
-        },
-        "stats" => {
-            println!("managers: {}", store.manager_count());
-            println!("events: {}", store.event_count());
         }
+        "discoverable-timeout" => match rest.first().and_then(|s| s.parse::<u32>().ok()) {
+            Some(t) => match mgr.set_discoverable_timeout(t) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => fail(e),
+            },
+            None => usage(),
+        },
+        "scan" => match rest.first().and_then(|s| s.parse::<u64>().ok()) {
+            Some(secs) => match mgr.discover(Duration::from_secs(secs)) {
+                Ok(devs) => {
+                    for d in &devs {
+                        println!("{}\t{}", d.address, d.name);
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(e),
+            },
+            None => usage(),
+        },
+        "devices" => {
+            let which = rest.first().map(String::as_str).unwrap_or("all");
+            let res = match which {
+                "paired" => mgr.devices_paired(),
+                "connected" => mgr.devices_connected(),
+                "all" => mgr.devices_all(),
+                _ => return fail(format!("bad devices filter {which}")),
+            };
+            match res {
+                Ok(devs) => {
+                    for d in &devs {
+                        println!("{}\t{}\t{}", d.category, d.address, d.name);
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(e),
+            }
+        }
+        "info" => match rest.first() {
+            Some(addr) => match mgr.info(addr) {
+                Ok(t) => {
+                    print!("{t}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => fail(e),
+            },
+            None => usage(),
+        },
+        "pair" | "remove" => match rest.first() {
+            Some(addr) => {
+                let res = if cmd == "pair" {
+                    mgr.pair(addr)
+                } else {
+                    mgr.remove(addr)
+                };
+                match res {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(e) => fail(e),
+                }
+            }
+            None => usage(),
+        },
         _ => usage(),
     }
-
-    if dirty {
-        if let Err(e) = store.save_to(&path) {
-            return fail(format!("cannot save {}: {e}", path.display()));
-        }
-    }
-    ExitCode::SUCCESS
 }
