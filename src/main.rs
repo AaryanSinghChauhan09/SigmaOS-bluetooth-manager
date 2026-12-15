@@ -25,9 +25,7 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-bluetooth-manager <command>\n\
+const USAGE: &str = "usage: sigmaos-bluetooth-manager <command>\n\
          \n\
          commands:\n\
          \x20 show\n\
@@ -37,9 +35,16 @@ fn usage() -> ! {
          \x20 devices [paired|connected|all]\n\
          \x20 info <address>\n\
          \x20 pair <address>\n\
-         \x20 remove <address>"
-    );
+         \x20 remove <address>";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn bool_arg(v: Option<&String>) -> Option<bool> {
@@ -53,7 +58,7 @@ fn bool_arg(v: Option<&String>) -> Option<bool> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let mgr = BluetoothManager::new();
     let Some(cmd) = args.first().map(String::as_str) else {
