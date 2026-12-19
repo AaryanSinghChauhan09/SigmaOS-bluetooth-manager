@@ -1,6 +1,6 @@
 ---
 name: sigmaos-bluetooth-manager-maintenance
-description: Maintain SigmaOS-bluetooth-manager (system): Bluetooth manager for SigmaOS SigmaOS-native component
+description: "Maintain SigmaOS-bluetooth-manager (system): Bluetooth manager for SigmaOS SigmaOS-native component"
 ---
 
 # SigmaOS-bluetooth-manager Maintenance & Parity Skill
