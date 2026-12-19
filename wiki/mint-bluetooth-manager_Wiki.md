@@ -1,47 +1,33 @@
 # SigmaOS-bluetooth-manager Component Wiki
 
-## Overview
-SigmaOS-bluetooth-manager provides component for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+Bluetooth manager for SigmaOS SigmaOS-native component
 
-## Principles
-- **Single Responsibility**: Each component has a single well-defined purpose
-- **SigmaOS-bluetooth-manager Abstraction**: Clear abstraction over the component's APIs and functionality
-- **Fail-Fast on SigmaOS-bluetooth-manager Initialization Errors**: Fail-fast principle for initialization errors
-- **Deterministic SigmaOS-bluetooth-manager Setup**: Deterministic initialization and configuration
-- **Clear Abstraction Over SigmaOS-bluetooth-manager APIs**: Well-defined, clear APIs
-- **Composition over Inheritance for SigmaOS-bluetooth-manager extensions**: Use composition patterns for extensions
+## Component contract
 
-## Architecture
-SigmaOS-bluetooth-manager follows a SigmaOS-bluetooth-manager pattern:
-- **SigmaOS-bluetooth-manager Core**: Provides SigmaOS-bluetooth-manager support, SigmaOS-bluetooth-manager management, and SigmaOS-bluetooth-manager tracking
-- **Management**: Supports SigmaOS-bluetooth-manager management, SigmaOS-bluetooth-manager configuration, and SigmaOS-bluetooth-manager lifecycle
-- **Tracking**: Supports SigmaOS-bluetooth-manager status, SigmaOS-bluetooth-manager tracking, and SigmaOS-bluetooth-manager lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-bluetooth-manager configurations or unsupported SigmaOS-bluetooth-manager types
+- **Provides:** component
+- **Depends on:** SigmaOS-system
+- **Maturity:** Implemented
+- **Language:** rust
 
-## API
-The component provides the following public APIs:
-- Manage a SigmaOS-bluetooth-manager by given configuration
-- Register a SigmaOS-bluetooth-manager by given name
-- Get SigmaOS-bluetooth-manager status and SigmaOS-bluetooth-manager availability
-- Track SigmaOS-bluetooth-manager management and SigmaOS-bluetooth-manager tracking
-- Error types for SigmaOS-bluetooth-manager failure scenarios or unsupported SigmaOS-bluetooth-manager types
+## Engineering principles
 
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-bluetooth-manager configuration
-2. **Act**: Execute the code under test (SigmaOS-bluetooth-manager init, SigmaOS-bluetooth-manager management)
-3. **Assert**: Verify the expected SigmaOS-bluetooth-manager results
+SigmaOS components follow fleet-wide rules: single responsibility,
+fail-fast errors, secure defaults, SOLID/GRASP, DRY/KISS/YAGNI,
+AAA + FIRST testing, SigmaOS identity only, GPL-3.0-or-later, and
+`#![forbid(unsafe_code)]` outside kernel/driver modules.
 
-## Development
-- Follows best practices with clear abstraction boundaries
-- SigmaOS-bluetooth-manager initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-bluetooth-manager failure scenarios
-- Unit tests provided for SigmaOS-bluetooth-manager management and configuration
-- Integration tests for full SigmaOS-bluetooth-manager system with actual SigmaOS-bluetooth-manager integration
+## Development & verification
 
-## TODO
-- Add support for additional SigmaOS-bluetooth-manager types
-- Expand SigmaOS-bluetooth-manager capabilities (SigmaOS-bluetooth-manager features, SigmaOS-bluetooth-manager configurations, SigmaOS-bluetooth-manager tracking)
-- Add lifecycle features (SigmaOS-bluetooth-manager tracking, SigmaOS-bluetooth-manager lifecycle, SigmaOS-bluetooth-manager propagation)
-- Create integration tests with actual SigmaOS-bluetooth-manager systems and SigmaOS-bluetooth-manager integration
-- Implement SigmaOS-bluetooth-manager persistence and SigmaOS-bluetooth-manager state management
+- Run the build/test/lint gates documented in `AGENTS.md` and `README.md`
+  before committing (e.g. `cargo build`, `cargo test`,
+  `cargo clippy -- -D warnings`, `cargo fmt --check` for Rust crates).
+- Agents must read `.agents/skills/sigmaos-bluetooth-manager-maintenance/SKILL.md` before changing code, tests, manifests, or docs.
+
+## See Also
+
+- [Home](Home.md)
+- [SigmaOS connector](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet registry and hub
+
+---
+
+*This page summarizes registry metadata; implementation status is established from the component repository's source, CI, and release evidence.*
