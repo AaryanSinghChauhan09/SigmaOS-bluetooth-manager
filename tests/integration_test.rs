@@ -1,10 +1,17 @@
-// Integration test for SigmaOS-bluetooth-manager
-// Verifies the crate builds and links as a dependency.
-#![allow(unused_imports)]
+// SPDX-License-Identifier: GPL-3.0-or-later
+#![forbid(unsafe_code)]
 
-use sigmaos_bluetooth_manager as _;
+use sigmaos_bluetooth_manager::parse_show;
 
 #[test]
-fn crate_links_and_runs() {
-    assert_eq!(2 + 2, 4);
+fn parse_show_reads_controller_power_state() {
+    // Arrange
+    let out = "Controller AA:BB:CC:DD:EE:FF (public)\n\tName: sigmaos\n\tPowered: yes\n\tDiscoverable: no\n";
+
+    // Act
+    let state = parse_show(out).expect("parse show");
+
+    // Assert
+    assert!(state.powered);
+    assert!(!state.discoverable);
 }
