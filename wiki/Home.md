@@ -1,6 +1,6 @@
 # SigmaOS-bluetooth-manager
 
-Bluetooth manager for SigmaOS SigmaOS-native component
+sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl.
 
 ## Overview
 
