@@ -1,10 +1,10 @@
 # SigmaOS-bluetooth-manager Component Wiki
 
-Bluetooth manager for SigmaOS SigmaOS-native component
+sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-bluetooth-manager`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
