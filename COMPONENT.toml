@@ -7,7 +7,7 @@ description = "sigmaos-bluetooth-manager — Bluetooth adapter control via bluet
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-bluetooth-manager"]
 depends_on = ["SigmaOS-system"]
 
 [maturity]
