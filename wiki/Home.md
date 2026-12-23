@@ -1,10 +1,10 @@
 # SigmaOS-bluetooth-manager
 
-sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl.
+Bluetooth adapter control via bluetoothctl.
 
 ## Overview
 
-`SigmaOS-bluetooth-manager` — sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl. It follows the fleet-wide
+`SigmaOS-bluetooth-manager` — Bluetooth adapter control via bluetoothctl. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 

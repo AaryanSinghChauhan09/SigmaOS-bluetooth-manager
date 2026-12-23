@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl
+- **Description:** Bluetooth adapter control via bluetoothctl
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-bluetooth-manager` · Version `0.1.0` · Kind `bluetooth_manager` · Category `Drivers & Hardware`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No

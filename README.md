@@ -1,6 +1,6 @@
 # SigmaOS-bluetooth-manager
 
-- **Description:** sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl
+- **Description:** Bluetooth adapter control via bluetoothctl
 - **Language:** rust · **Maturity:** Implemented
 - **Implementation:** Rust crate — 2 source file(s), ~479 non-empty LOC
 - **Tests:** `tests/` present

@@ -3,7 +3,7 @@ name = "SigmaOS-bluetooth-manager"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl"
+description = "Bluetooth adapter control via bluetoothctl"
 license = "GPL-3.0-or-later"
 upstream = []
 

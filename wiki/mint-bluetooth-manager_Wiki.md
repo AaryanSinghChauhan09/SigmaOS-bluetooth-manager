@@ -1,6 +1,6 @@
 # SigmaOS-bluetooth-manager Component Wiki
 
-sigmaos-bluetooth-manager — Bluetooth adapter control via bluetoothctl
+Bluetooth adapter control via bluetoothctl
 
 ## Component contract
 
