@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: Bluetooth adapter control via bluetoothctl
- Bluetooth adapter control via bluetoothctl
+ SigmaOS component: Bluetooth adapter control via bluetoothctl
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
