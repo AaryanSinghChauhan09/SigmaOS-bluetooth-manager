@@ -1,6 +1,7 @@
 ## SigmaOS-bluetooth-manager
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-bluetooth-manager — Development Plan
 - [mint-bluetooth-manager_Wiki](mint-bluetooth-manager_Wiki.md) — SigmaOS-bluetooth-manager Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-bluetooth-manager — Regression Matrix
 - [SIGMAOS-BLUETOOTH-MANAGER_Wiki](SIGMAOS-BLUETOOTH-MANAGER_Wiki.md) — SigmaOS-SigmaOS-bluetooth-manager Component Wiki
